@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════
+   视觉规范 · <产品名>
+   复制到项目根目录，改下面的品牌色与字号即可。
+   所有原型页通过 <link rel="stylesheet" href="../tokens.css"> 引用。
+   页面里只允许用这里的变量，不要写死颜色。
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── 品牌色 ─────────────────────────────────────────────
+     只保留一个主色。改这一组就能整体换肤。
+     --brand       主色，用于主按钮、选中态、强调数字
+     --brand-soft  主色的极浅底，用于浅色标签与选中背景
+     --brand-ink   主色的深色版，用于浅底上的文字
+     ──────────────────────────────────────────────────────── */
+  --brand: #6f4e37;
+  --brand-soft: #f5efe9;
+  --brand-ink: #4a3428;
+
+  /* ── 语义色 ─────────────────────────────────────────────
+     只在需要表达状态时用，不要拿来做装饰。
+     ──────────────────────────────────────────────────────── */
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* ── 中性色 ─────────────────────────────────────────────
+     页面底 / 卡片 / 两档文字 / 两档描边，够用了。
+     ──────────────────────────────────────────────────────── */
+  --bg: #f6f5f3;
+  --surface: #ffffff;
+  --surface-2: #faf9f7;   /* 次级块，比如禁用项、浅底卡片 */
+  --fg: #1c1917;          /* 主文字 */
+  --fg-2: #57534e;        /* 次要文字 */
+  --muted: #a8a29e;       /* 占位、禁用、辅助说明 */
+  --border: #e7e5e4;
+  --border-strong: #d6d3d1;
+
+  /* ── 圆角 ───────────────────────────────────────────── */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+
+  /* ── 间距节奏 ───────────────────────────────────────── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ── 字号 ─────────────────────────────────────────────
+     最多 6 级，不要再加中间档。
+     ──────────────────────────────────────────────────────── */
+  --fs-xs: 11px;      /* 角标、tab 文字 */
+  --fs-sm: 12px;      /* 辅助说明 */
+  --fs-base: 14px;    /* 正文 */
+  --fs-md: 16px;      /* 区块标题 */
+  --fs-lg: 19px;      /* 页面标题 */
+  --fs-xl: 24px;      /* 大数字 */
+  --fs-display: 30px; /* 极少数强调位 */
+
+  /* ── 阴影 ─────────────────────────────────────────────
+     轻，不要用大面积实心投影。
+     ──────────────────────────────────────────────────────── */
+  --sh-1: 0 1px 2px rgba(28, 25, 23, .05);
+  --sh-2: 0 4px 14px -4px rgba(28, 25, 23, .12);
+  --sh-3: 0 14px 40px -12px rgba(28, 25, 23, .22);
+
+  /* ── 布局 ─────────────────────────────────────────────
+     与 375×812 的视口对齐。改这里会影响所有页面的安全区。
+     ──────────────────────────────────────────────────────── */
+  --safe-top: 54px;   /* 状态栏高度 */
+  --tabbar-h: 78px;   /* 底部标签栏高度 */
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+/* ── 基础重置 ─────────────────────────────────────────────
+   原型页只需要这一小段，不要引入 reset 库。
+   ──────────────────────────────────────────────────────── */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  width: 375px;
+  height: 812px;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; color: inherit; border: 0; background: none; padding: 0; }
+
+/* 页面根容器：固定高度 + 纵向 flex，内容区自己滚 */
+.screen {
+  width: 375px;
+  height: 812px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 状态栏：每页都要，真机感的来源 */
+.statusbar {
+  height: var(--safe-top);
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 22px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--fg);
+}
+.statusbar .icons { display: flex; align-items: center; gap: 5px; }
+
+/* 可滚动内容区 */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* 底部指示条 */
+.homebar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(28, 25, 23, .28);
+}

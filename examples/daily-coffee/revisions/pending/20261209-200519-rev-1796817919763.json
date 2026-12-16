@@ -1,0 +1,47 @@
+{
+  "batchId": "rev-1796817919763",
+  "createdAt": "2026-12-09T12:05:19.780Z",
+  "project": "每日咖啡",
+  "items": [
+    {
+      "pageId": "detail",
+      "pageTitle": "商品详情",
+      "state": "default",
+      "selector": "body:nth-child(2) > div:nth-child(1) > div:nth-child(2)",
+      "hit": "",
+      "label": "售罄",
+      "text": "售罄",
+      "outerHTML": "<div class=\"hero\">\n    <div class=\"cup\"></div>\n    <div class=\"badge-sold\" data-when=\"soldout\" style=\"display: none;\">售罄</div>\n    <div class=\"nav\">\n      <div class=\"round\" data-hit=\"back\" data-nav=\"home\" data-hit-label=\"返回\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke",
+      "rect": {
+        "x": 0,
+        "y": 54,
+        "w": 375,
+        "h": 330
+      },
+      "comment": "商品详情图显示多图轮播切换。",
+      "kind": "change",
+      "status": "pending",
+      "createdAt": "2026-12-09T12:04:29.509Z"
+    },
+    {
+      "pageId": "detail",
+      "pageTitle": "商品详情",
+      "state": "default",
+      "selector": "body:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div:nth-child(2) > span:nth-child(3)",
+      "hit": "",
+      "label": "新客 9.9",
+      "text": "新客 9.9",
+      "outerHTML": "<span class=\"tag\">新客 9.9</span>",
+      "rect": {
+        "x": 301,
+        "y": 480,
+        "w": 54,
+        "h": 19
+      },
+      "comment": "改成红色背景，优惠视觉更明显",
+      "kind": "change",
+      "status": "pending",
+      "createdAt": "2026-12-09T12:05:03.445Z"
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN" data-proto-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>商品详情</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .nav {
+    position: absolute;
+    top: 48px; left: 0; right: 0;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+  }
+  .round {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    box-shadow: var(--sh-1);
+  }
+  .round svg { width: 17px; height: 17px; }
+
+  .hero {
+    height: 330px;
+    background: linear-gradient(160deg, #efe1d2 0%, #d9b896 46%, #a97c53 100%);
+    position: relative;
+    flex: none;
+  }
+  .hero .cup {
+    position: absolute;
+    left: 50%; top: 54%;
+    transform: translate(-50%, -50%);
+    width: 176px; height: 176px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 34%, #e8cdb4, #7d573b 76%);
+    box-shadow: 0 26px 48px -18px rgba(61,43,32,.6), inset 0 0 0 7px rgba(255,255,255,.5);
+  }
+  .hero .cup::after {
+    content: "";
+    position: absolute; inset: 42%;
+    border-radius: 50%;
+    background: rgba(255,255,255,.28);
+    filter: blur(3px);
+  }
+  .hero .badge-sold {
+    position: absolute; left: 50%; top: 54%;
+    transform: translate(-50%, -50%);
+    width: 176px; height: 176px; border-radius: 50%;
+    background: rgba(28,25,23,.55);
+    color: #fff; display: grid; place-items: center;
+    font-size: 15px; letter-spacing: .28em; font-weight: 500;
+    z-index: 2;
+  }
+
+  .panel {
+    flex: 1;
+    background: var(--bg);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    margin-top: -26px;
+    position: relative;
+    z-index: 3;
+    overflow-y: auto;
+    padding: 22px 20px 120px;
+  }
+  .panel::-webkit-scrollbar { display: none; }
+
+  .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; line-height: 1.6; }
+  .priceline { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
+  .priceline .now { font-size: 25px; font-weight: 650; color: var(--brand); letter-spacing: -.02em; }
+  .priceline .now i { font-size: 14px; font-style: normal; font-weight: 500; }
+  .priceline .was { font-size: 12.5px; color: var(--muted); text-decoration: line-through; }
+  .priceline .tag {
+    font-size: 10.5px; padding: 2px 7px; border-radius: 5px;
+    background: var(--brand-soft); color: var(--brand-ink); font-weight: 500;
+    margin-left: auto;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .group { margin-bottom: 22px; }
+  .group-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .group-head .k { font-size: 13px; font-weight: 600; }
+  .group-head .v { font-size: 11.5px; color: var(--muted); }
+
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt {
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12.5px;
+    color: var(--fg-2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .opt.on {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    font-weight: 550;
+  }
+  .opt.off { color: var(--muted); background: var(--surface-2); border-style: dashed; }
+  .opt small { font-size: 10.5px; opacity: .7; }
+
+  .note {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-md); padding: 12px 14px;
+    font-size: 12px; color: var(--fg-2); line-height: 1.7;
+  }
+  .note b { color: var(--fg); font-weight: 600; display: block; margin-bottom: 2px; font-size: 12.5px; }
+
+  .footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 12px 20px 30px;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    z-index: 8;
+  }
+  .qty {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 10px; background: var(--surface);
+    font-size: 13px; font-weight: 500;
+  }
+  .qty button { font-size: 16px; color: var(--fg-2); width: 16px; text-align: center; }
+  .buy {
+    flex: 1;
+    height: 46px;
+    border-radius: 23px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px; font-weight: 600;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px -8px rgba(111,78,55,.7);
+  }
+  .buy.disabled {
+    background: var(--border-strong);
+    color: #fff;
+    box-shadow: none;
+  }
+  .toastline {
+    position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%);
+    background: rgba(28,25,23,.9); color: #fff;
+    font-size: 12px; padding: 7px 14px; border-radius: 16px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="icons">
+      <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="21" height="10.8" rx="3"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </div>
+
+  <div class="hero">
+    <div class="cup"></div>
+    <div class="badge-sold" data-when="soldout">售罄</div>
+    <div class="nav">
+      <div class="round" data-hit="back" data-nav="home" data-hit-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5 8 12l7 7"/></svg>
+      </div>
+      <div class="round" data-hit="share" data-hit-label="分享">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="title-row">
+      <div>
+        <h1>燕麦拿铁</h1>
+        <div class="sub">Oat Latte · 意式浓缩 + 燕麦奶<br>中杯 355ml · 约 210 千卡</div>
+      </div>
+    </div>
+
+    <div class="priceline">
+      <span class="now"><i>¥</i>28</span>
+      <span class="was">¥32</span>
+      <span class="tag">新客 9.9</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="group">
+      <div class="group-head"><span class="k">杯型</span><span class="v">必选</span></div>
+      <div class="opts">
+        <div class="opt on" data-hit="spec-size-m">中杯 <small>355ml</small></div>
+        <div class="opt" data-hit="spec-size-l">大杯 <small>+¥4</small></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-head"><span class="k">温度</span><span class="v">必选</span></div>
+      <div class="opts">
+        <div class="opt" data-hit="spec-temp-hot">热</div>
+        <div class="opt on" data-hit="spec-temp-ice">正常冰</div>
+        <div class="opt" data-hit="spec-temp-less">少冰</div>
+        <div class="opt off" data-hit="spec-temp-none">去冰 <small>不可选</small></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-head"><span class="k">糖度</span><span class="v">必选</span></div>
+      <div class="opts">
+        <div class="opt on" data-hit="spec-sugar-std">标准糖</div>
+        <div class="opt" data-hit="spec-sugar-less">半糖</div>
+        <div class="opt" data-hit="spec-sugar-none">不另加糖</div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="note" data-hit="allergen" data-hit-label="过敏原说明">
+        <b>过敏原提示</b>
+        含燕麦、乳制品。对麸质敏感者请谨慎选择，可更换为杏仁奶。
+      </div>
+    </div>
+  </div>
+
+  <div class="toastline" data-when="soldout">该商品今日已售罄，换一款试试</div>
+
+  <div class="footer">
+    <div class="qty">
+      <button data-hit="qty-minus">−</button>
+      <span data-hit="qty-value">1</span>
+      <button data-hit="qty-plus">+</button>
+    </div>
+    <div class="buy" data-when="default" data-hit="add-cart">加入购物车 · ¥28</div>
+    <div class="buy disabled" data-when="soldout" data-hit="soldout-cta">已售罄 · 到货提醒</div>
+  </div>
+
+  <div class="homebar"></div>
+</div>
+
+<script type="application/json" id="proto-meta">
+{
+  "id": "detail",
+  "title": "商品详情",
+  "module": "ordering",
+  "summary": "单品决策页。用户在此确认规格、查看过敏原与价格，最终加入购物车。",
+  "states": [
+    {
+      "id": "default",
+      "label": "在售",
+      "summary": "规格可自由选择，底部为加购按钮",
+      "enter": "从首页、搜索结果或推荐位进入",
+      "data": "GET /item/:id 返回商品详情、规格组、库存状态",
+      "events": ["切换规格", "调整数量", "加入购物车", "返回上一页"]
+    },
+    {
+      "id": "soldout",
+      "label": "售罄",
+      "summary": "主图覆盖售罄蒙层，加购按钮替换为到货提醒",
+      "enter": "库存为 0；或下单时被其他用户买走",
+      "data": "stock=0，返回预计到货时间",
+      "events": ["点击到货提醒订阅推送", "返回列表继续浏览"]
+    }
+  ],
+  "regions": [
+    {
+      "hit": "back",
+      "label": "返回",
+      "type": "navigation",
+      "note": "左上角浮层按钮，回到上一页",
+      "nav": "home",
+      "rules": ["有历史记录时返回上一页，否则回首页"],
+      "states": ["default", "soldout"]
+    },
+    {
+      "hit": "share",
+      "label": "分享",
+      "type": "interaction",
+      "note": "右上角，唤起小程序分享面板",
+      "rules": ["分享卡片带商品图与价格", "分享来源计入归因"],
+      "states": ["default", "soldout"]
+    },
+    {
+      "hit": "spec-size-m",
+      "label": "杯型选择",
+      "type": "interaction",
+      "note": "单选，切换后价格与热量同步刷新",
+      "rules": ["大杯价格 +4 元", "切换时底部加购按钮金额实时更新"],
+      "states": ["default", "soldout"]
+    },
+    {
+      "hit": "spec-temp-none",
+      "label": "去冰选项",
+      "type": "interaction",
+      "note": "不可选状态，用虚线边框与灰色文字表达",
+      "rules": ["门店不支持去冰时禁用", "点击无响应，不弹提示"],
+      "states": ["default", "soldout"]
+    },
+    {
+      "hit": "allergen",
+      "label": "过敏原说明",
+      "type": "display",
+      "note": "纯展示，不可点击",
+      "rules": ["内容由商品库维护", "含乳制品时同步展示提示"],
+      "states": ["default", "soldout"]
+    },
+    {
+      "hit": "qty-plus",
+      "label": "数量调整",
+      "type": "input",
+      "note": "加减按钮，范围 1–9",
+      "rules": ["数量为 1 时减号禁用", "上限 9，超出后按钮置灰"],
+      "states": ["default"]
+    },
+    {
+      "hit": "add-cart",
+      "label": "加入购物车",
+      "type": "interaction",
+      "note": "点击写入本地购物车并弹轻提示，不跳页",
+      "rules": ["未选必选规格时按钮置灰", "成功后按钮文案短暂变为「已加入」", "加购失败（库存不足）弹窗提示并刷新库存"],
+      "states": ["default"]
+    },
+    {
+      "hit": "soldout-cta",
+      "label": "到货提醒",
+      "type": "interaction",
+      "note": "售罄态下的唯一主操作",
+      "rules": ["需要订阅消息授权", "授权后按钮变为「已订阅」并禁用"],
+      "states": ["soldout"]
+    }
+  ]
+}
+</script>
+
+</body>
+</html>

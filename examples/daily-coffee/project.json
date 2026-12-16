@@ -1,0 +1,14 @@
+{
+  "name": "每日咖啡",
+  "platform": "ios",
+  "viewport": { "width": 375, "height": 812 },
+  "modules": [
+    { "id": "discover", "label": "内容发现", "summary": "首页推荐流、搜索与活动曝光" },
+    { "id": "ordering", "label": "点单履约", "summary": "商品详情、购物车到支付的主链路" }
+  ],
+  "pages": [
+    { "id": "home", "title": "首页", "module": "discover", "file": "pages/01-home.html", "entry": true, "summary": "门店定位、搜索、活动与推荐流" },
+    { "id": "detail", "title": "商品详情", "module": "ordering", "file": "pages/02-detail.html", "summary": "规格选择与加购" },
+    { "id": "cart", "title": "购物车", "module": "ordering", "file": "pages/03-cart.html", "summary": "结算前确认与优惠分摊" }
+  ]
+}

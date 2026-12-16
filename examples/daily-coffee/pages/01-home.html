@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN" data-proto-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>首页</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  .hero {
+    padding: 4px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .loc { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--fg-2); }
+  .loc b { color: var(--fg); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .loc svg { width: 14px; height: 14px; color: var(--brand); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(140deg, #c89f7b, #8a6244);
+    box-shadow: 0 0 0 2px var(--surface), var(--sh-1);
+  }
+
+  .searchbar {
+    margin: 14px 20px 0;
+    height: 42px;
+    border-radius: 21px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    box-shadow: var(--sh-1);
+  }
+  .searchbar svg { width: 15px; height: 15px; flex: none; }
+
+  .cats {
+    display: flex; gap: 8px;
+    padding: 16px 20px 4px;
+    overflow-x: auto;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat {
+    flex: none;
+    padding: 6px 13px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .cat.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 500; }
+
+  .promo {
+    margin: 14px 20px 0;
+    border-radius: var(--r-lg);
+    padding: 16px 18px;
+    background: linear-gradient(118deg, #3d2b20 0%, #6f4e37 48%, #a4774f 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--sh-2);
+  }
+  .promo::after {
+    content: "";
+    position: absolute;
+    right: -26px; top: -34px;
+    width: 132px; height: 132px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 34%, rgba(255,255,255,.34), rgba(255,255,255,.02) 68%);
+  }
+  .promo .k { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; opacity: .72; }
+  .promo .t { font-size: 19px; font-weight: 600; margin-top: 5px; letter-spacing: -.01em; }
+  .promo .d { font-size: 12px; opacity: .8; margin-top: 3px; }
+  .promo .go {
+    margin-top: 12px;
+    display: inline-block;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.94);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 22px 20px 10px;
+  }
+  .sec-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+
+  .list { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    display: flex; gap: 12px;
+    background: var(--surface);
+    border-radius: var(--r-md);
+    padding: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--sh-1);
+  }
+  .thumb {
+    width: 78px; height: 78px; border-radius: 10px; flex: none;
+    position: relative; overflow: hidden;
+  }
+  .thumb::after {
+    content: ""; position: absolute; inset: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 42% 38%, #d8b295, #6f4e37 78%);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.55);
+  }
+  .thumb.a { background: linear-gradient(140deg, #f0dcc8, #d3ae8b); }
+  .thumb.b { background: linear-gradient(140deg, #e6e2dc, #c2b8ab); }
+  .thumb.c { background: linear-gradient(140deg, #f4e0d0, #caa27c); }
+  .thumb.sold::before {
+    content: "售罄";
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    background: rgba(28,25,23,.5);
+    color: #fff; font-size: 11px; letter-spacing: .1em;
+  }
+  .info { flex: 1; min-width: 0; padding: 2px 0; }
+  .info .n { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; }
+  .info .d { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .info .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .price { font-size: 15px; font-weight: 600; color: var(--brand); }
+  .price i { font-size: 11px; font-style: normal; font-weight: 500; }
+  .add {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--brand); color: #fff;
+    display: grid; place-items: center;
+    font-size: 17px; line-height: 1;
+  }
+  .add.off { background: var(--border-strong); color: var(--surface); }
+
+  /* 骨架 */
+  .sk { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px; display: flex; gap: 12px; }
+  .sk .box { width: 78px; height: 78px; border-radius: 10px; background: #edecea; }
+  .sk .lines { flex: 1; display: flex; flex-direction: column; gap: 9px; padding-top: 5px; }
+  .sk .lines div { height: 11px; border-radius: 4px; background: #edecea; }
+  .sk .lines div:nth-child(1) { width: 62%; }
+  .sk .lines div:nth-child(2) { width: 84%; }
+  .sk .lines div:nth-child(3) { width: 38%; }
+
+  /* 空态 */
+  .empty { padding: 56px 40px; text-align: center; }
+  .empty .art {
+    width: 96px; height: 96px; margin: 0 auto 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 36%, #f3e6d9, #ddc3a8);
+    display: grid; place-items: center;
+  }
+  .empty .art svg { width: 38px; height: 38px; color: var(--brand); opacity: .5; }
+  .empty h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .empty p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .empty .cta {
+    display: inline-block; padding: 9px 22px; border-radius: 20px;
+    background: var(--brand); color: #fff; font-size: 13px; font-weight: 500;
+  }
+</style>
+</head>
+<body data-page="home">
+
+<div class="screen">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="icons">
+      <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.2 5.6 7.8a3.4 3.4 0 0 1 4.8 0L8 10.2Zm0-4.4a6.6 6.6 0 0 0-4.6 1.9L1.8 6.1a9 9 0 0 1 12.4 0l-1.6 1.6A6.6 6.6 0 0 0 8 5.8Z"/></svg>
+      <svg viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="21" height="10.8" rx="3"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.8" fill="currentColor" stroke="none"/><path d="M23.4 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </div>
+
+  <div class="scroll">
+    <div class="hero">
+      <div class="loc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span>取餐门店</span><b>望京 SOHO 店</b>
+      </div>
+      <div class="avatar" data-hit="profile" data-hit-label="个人中心"></div>
+    </div>
+
+    <div class="searchbar" data-hit="search" data-hit-label="搜索框">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜索咖啡、甜点</span>
+    </div>
+
+    <div class="cats">
+      <div class="cat on" data-hit="cat-all">全部</div>
+      <div class="cat" data-hit="cat-espresso">意式</div>
+      <div class="cat" data-hit="cat-hand">手冲</div>
+      <div class="cat" data-hit="cat-tea">茶饮</div>
+      <div class="cat" data-hit="cat-bakery">烘焙</div>
+    </div>
+
+    <div class="promo" data-hit="promo" data-hit-label="新客活动">
+      <div class="k">NEW MEMBER</div>
+      <div class="t">首杯 9.9 元</div>
+      <div class="d">注册即领，有效期 7 天</div>
+      <div class="go">立即领取</div>
+    </div>
+
+    <div class="sec-head">
+      <h2>为你推荐</h2>
+      <span>基于口味偏好</span>
+    </div>
+
+    <div class="list" data-when="default">
+      <div class="card" data-hit="card-1" data-nav="detail">
+        <div class="thumb a"></div>
+        <div class="info">
+          <div class="n">燕麦拿铁</div>
+          <div class="d">燕麦奶 · 中杯 · 少冰</div>
+          <div class="row"><span class="price"><i>¥</i>28</span><span class="add">+</span></div>
+        </div>
+      </div>
+      <div class="card" data-hit="card-2" data-nav="detail">
+        <div class="thumb b"></div>
+        <div class="info">
+          <div class="n">冷萃气泡美式</div>
+          <div class="d">气泡水 · 大杯 · 常温</div>
+          <div class="row"><span class="price"><i>¥</i>26</span><span class="add off">+</span></div>
+        </div>
+      </div>
+      <div class="card" data-hit="card-3" data-nav="detail">
+        <div class="thumb c"></div>
+        <div class="info">
+          <div class="n">海盐芝士拿铁</div>
+          <div class="d">海盐奶盖 · 中杯 · 正常冰</div>
+          <div class="row"><span class="price"><i>¥</i>32</span><span class="add">+</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div data-when="loading" style="padding: 0 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div class="sk"><div class="box"></div><div class="lines"><div></div><div></div><div></div></div></div>
+      <div class="sk"><div class="box"></div><div class="lines"><div></div><div></div><div></div></div></div>
+      <div class="sk"><div class="box"></div><div class="lines"><div></div><div></div><div></div></div></div>
+      <div class="sk"><div class="box"></div><div class="lines"><div></div><div></div><div></div></div></div>
+    </div>
+
+    <div data-when="empty">
+      <div class="empty">
+        <div class="art">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a3 3 0 0 1 0 6h-2"/><path d="M7 3v2M11 3v2"/></svg>
+        </div>
+        <h3>附近门店暂无供应</h3>
+        <p>换一家门店看看，或稍后再试</p>
+        <div class="cta" data-hit="empty-cta">切换门店</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on" data-hit="tab-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span>首页</span>
+    </div>
+    <div class="tab" data-hit="tab-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+      <span>点单</span>
+    </div>
+    <div class="tab" data-hit="tab-cart" data-nav="cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2.2 9.4a1.6 1.6 0 0 0 1.6 1.3h6.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.6"/><circle cx="10" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>
+      <span>购物车</span>
+    </div>
+    <div class="tab" data-hit="tab-mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.6 20a7.6 7.6 0 0 1 14.8 0"/></svg>
+      <span>我的</span>
+    </div>
+  </div>
+
+  <div class="homebar"></div>
+</div>
+
+<script type="application/json" id="proto-meta">
+{
+  "id": "home",
+  "title": "首页",
+  "module": "discover",
+  "summary": "用户进入小程序后的落点。承担门店定位、搜索发起、活动曝光与推荐流浏览，是主要的分发入口。",
+  "states": [
+    {
+      "id": "default",
+      "label": "默认态",
+      "summary": "推荐流有数据",
+      "enter": "冷启动进入首页；下拉刷新成功",
+      "data": "GET /feed?storeId=&cursor=0 返回 20 条商品",
+      "events": ["下拉刷新", "上拉加载更多", "点击商品卡进入详情", "点击搜索进入搜索页"]
+    },
+    {
+      "id": "loading",
+      "label": "加载态",
+      "summary": "首屏数据请求中，展示骨架屏",
+      "enter": "进入页面且本地无缓存；下拉刷新",
+      "data": "请求未返回，最多展示 800ms",
+      "events": ["自动转默认态或空态", "用户可点击取消"]
+    },
+    {
+      "id": "empty",
+      "label": "空态",
+      "summary": "门店无供应商品",
+      "enter": "接口返回空列表；门店休息中",
+      "data": "GET /feed 返回 []，同时返回 storeStatus=closed",
+      "events": ["点击「切换门店」进入门店选择"]
+    }
+  ],
+  "regions": [
+    {
+      "hit": "profile",
+      "label": "个人中心入口",
+      "type": "navigation",
+      "note": "右上角头像，点击进入个人中心",
+      "nav": "home",
+      "rules": ["未登录时点击跳登录页", "已登录显示头像首字母"],
+      "states": ["default", "loading", "empty"]
+    },
+    {
+      "hit": "search",
+      "label": "搜索框",
+      "type": "navigation",
+      "note": "只读展示，点击整行跳转搜索页，不在此处输入",
+      "rules": ["展示热搜词轮播", "未登录也可使用"],
+      "states": ["default", "loading", "empty"]
+    },
+    {
+      "hit": "cat-all",
+      "label": "分类筛选",
+      "type": "interaction",
+      "note": "横向滑动切换品类，选中项高亮为主色",
+      "rules": ["点击即切换，不跳页", "选中状态写入本地，下次进入记住"],
+      "states": ["default", "loading"]
+    },
+    {
+      "hit": "promo",
+      "label": "新客活动位",
+      "type": "navigation",
+      "note": "运营配置位，点击进入活动落地页",
+      "rules": ["仅新用户可见，老用户展示会员入口", "活动过期后整块隐藏"],
+      "states": ["default", "loading"]
+    },
+    {
+      "hit": "card-1",
+      "label": "商品卡片",
+      "type": "navigation",
+      "note": "点击进入商品详情，卡片右下角加号直接加购",
+      "nav": "detail",
+      "rules": ["点击卡片跳详情并带 itemId", "点击加号不跳转，直接加入购物车并弹 toast", "售罄商品加号置灰不可点"],
+      "states": ["default", "loading"]
+    },
+    {
+      "hit": "empty-cta",
+      "label": "切换门店",
+      "type": "navigation",
+      "note": "空态下的唯一出口",
+      "rules": ["跳门店列表，选择后回到首页并重新请求"],
+      "states": ["empty"]
+    },
+    {
+      "hit": "tab-cart",
+      "label": "底部购物车 Tab",
+      "type": "navigation",
+      "note": "常驻底部导航，带未结算数量角标",
+      "nav": "cart",
+      "rules": ["角标数量来自本地购物车", "数量为 0 时不显示角标"],
+      "states": ["default", "loading", "empty"]
+    }
+  ]
+}
+</script>
+
+</body>
+</html>
